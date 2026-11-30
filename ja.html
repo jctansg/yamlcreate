@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>YAML Create — YAMLをビジュアルに編集</title>
+  <meta name="description" content="シンプルなビジュアルYAMLエディター。キー/値の行を追加し、ドラッグでネストして、ファイルをエクスポート。すべてブラウザ内で完結します。">
+<meta name="keywords" content="yaml editor, visual yaml editor, yaml builder, edit yaml online, yaml validator, yaml preview, free yaml tool, no sign-up editor">
+<meta name="author" content="Text Kit">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jctansg.github.io/yamlcreate/ja.html">
+<link rel="alternate" hreflang="en" href="https://jctansg.github.io/yamlcreate/">
+<link rel="alternate" hreflang="zh" href="https://jctansg.github.io/yamlcreate/zh.html">
+<link rel="alternate" hreflang="hi" href="https://jctansg.github.io/yamlcreate/hi.html">
+<link rel="alternate" hreflang="es" href="https://jctansg.github.io/yamlcreate/es.html">
+<link rel="alternate" hreflang="fr" href="https://jctansg.github.io/yamlcreate/fr.html">
+<link rel="alternate" hreflang="id" href="https://jctansg.github.io/yamlcreate/id.html">
+<link rel="alternate" hreflang="pt" href="https://jctansg.github.io/yamlcreate/pt.html">
+<link rel="alternate" hreflang="ru" href="https://jctansg.github.io/yamlcreate/ru.html">
+<link rel="alternate" hreflang="ar" href="https://jctansg.github.io/yamlcreate/ar.html">
+<link rel="alternate" hreflang="ja" href="https://jctansg.github.io/yamlcreate/ja.html">
+<link rel="alternate" hreflang="ko" href="https://jctansg.github.io/yamlcreate/ko.html">
+<link rel="alternate" hreflang="vn" href="https://jctansg.github.io/yamlcreate/vn.html">
+<link rel="alternate" hreflang="x-default" href="https://jctansg.github.io/yamlcreate/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jctansg.github.io/yamlcreate/ja.html">
+<meta property="og:title" content="YAML Create — YAMLをビジュアルに編集">
+<meta property="og:description" content="シンプルなビジュアルYAMLエディター。キー/値の行を追加し、ドラッグでネストして、ファイルをエクスポート。すべてブラウザ内で完結します。">
+<meta property="og:site_name" content="Text Kit">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:image" content="https://jctansg.github.io/yamlcreate/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="YAML Create — ビジュアルにYAMLを作成・エクスポート、ブラウザで無料">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="YAML Create — YAMLをビジュアルに編集">
+<meta name="twitter:description" content="シンプルなビジュアルYAMLエディター。キー/値の行を追加し、ドラッグでネストして、ファイルをエクスポート。すべてブラウザ内で完結します。">
+<meta name="twitter:image" content="https://jctansg.github.io/yamlcreate/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "url": "https://jctansg.github.io/yamlcreate/ja.html",
+  "inLanguage": "ja",
+  "name": "YAML Create",
+  "description": "シンプルなビジュアルYAMLエディター。キー/値の行を追加し、ドラッグでネストして、ファイルをエクスポート。すべてブラウザ内で完結します。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "Visual key/value rows with drag-and-drop nesting",
+    "Live YAML preview with row-level validation",
+    "Undo history, autosave and .yaml export",
+    "100% private — files never leave your browser"
+  ]
+}
+</script>
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA: manifest makes the page installable; icon.svg is the app icon. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+  <svg class="sr-only" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-branch" viewBox="0 0 24 24"><path d="M6 4v13a3 3 0 0 0 3 3h9M6 10h12"/><circle cx="18" cy="10" r="2"/><circle cx="18" cy="20" r="2"/><circle cx="6" cy="4" r="2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .3c0 1.8-2.5 1.9-2.5 3.7M12 16h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-5 5 5 5M3 10h11a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5M21 10H10a6 6 0 0 0 0 12" transform="translate(0 -2)"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 16 20"><path d="M5 4h.01M11 4h.01M5 10h.01M11 10h.01M5 16h.01M11 16h.01" stroke-width="2.8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-indent" viewBox="0 0 24 24"><path d="M11 5h10M11 12h10M3 19h18M3 7l4 5-4 5"/></symbol>
+    <symbol id="i-outdent" viewBox="0 0 24 24"><path d="M11 5h10M11 12h10M3 19h18M7 7l-4 5 4 5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C10 2 3 7 4 14c.5 4 5 6 9 4 5-3 7-9 7-15ZM3 21 14 10"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="YAML Create, visual YAML editor" data-i18n-attr="aria-label:brand.aria">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-branch"/></svg></span>
+        <span class="brand-name">yaml</span>
+      </div>
+      <nav class="header-actions" aria-label="Document actions">
+        <div class="lang-select" id="langSelect">
+          <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="lang-full">日本語</span><span class="lang-code">JA</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="lang-menu" role="listbox" hidden>
+            <li role="option" data-value="index.html" data-full="English" data-code="EN" aria-selected="false">English</li>
+            <li role="option" data-value="zh.html" data-full="中文" data-code="ZH" aria-selected="false">中文</li>
+            <li role="option" data-value="hi.html" data-full="हिन्दी" data-code="HI" aria-selected="false">हिन्दी</li>
+            <li role="option" data-value="es.html" data-full="Español" data-code="ES" aria-selected="false">Español</li>
+            <li role="option" data-value="fr.html" data-full="Français" data-code="FR" aria-selected="false">Français</li>
+            <li role="option" data-value="id.html" data-full="Bahasa Indonesia" data-code="ID" aria-selected="false">Bahasa Indonesia</li>
+            <li role="option" data-value="pt.html" data-full="Português" data-code="PT" aria-selected="false">Português</li>
+            <li role="option" data-value="ru.html" data-full="Русский" data-code="RU" aria-selected="false">Русский</li>
+            <li role="option" data-value="ar.html" data-full="العربية" data-code="AR" aria-selected="false">العربية</li>
+            <li role="option" data-value="ja.html" data-full="日本語" data-code="JA" aria-selected="true">日本語</li>
+            <li role="option" data-value="ko.html" data-full="한국어" data-code="KO" aria-selected="false">한국어</li>
+            <li role="option" data-value="vn.html" data-full="Tiếng Việt" data-code="VN" aria-selected="false">Tiếng Việt</li>
+          </ul>
+        </div>
+        <button class="shareBtn" id="shareBtn" type="button" data-i18n-attr="aria-label:nav.share;title:nav.share" aria-label="Share" title="Share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span class="shareTxt" data-i18n="nav.share">Share</span>
+        </button>
+        <button class="button quiet" id="help-button" title="Quick guide" aria-label="Quick guide" data-i18n-attr="title:nav.help;aria-label:nav.help"><svg aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="nav.help">Quick guide</span></button>
+        <button class="button new-button" id="new-button" title="New file" aria-label="New file" data-i18n-attr="title:nav.new;aria-label:nav.new"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="nav.new">New file</span></button>
+        <button class="button primary" id="export-button" data-i18n-attr="aria-label:nav.export;title:nav.export"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="nav.export">Export</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="storage-notice" id="storage-notice" role="status" hidden></div>
+
+    <div class="workspace">
+      <section class="editor-panel" aria-labelledby="structure-title">
+        <div class="panel-header">
+          <div class="panel-title filename-title"><svg aria-hidden="true"><use href="#i-file"/></svg><h2 class="filename-heading" id="structure-title" aria-label="config.yaml"><label class="sr-only" for="filename" data-i18n="file.label">File name</label><input id="filename" value="config.yaml" maxlength="100" autocomplete="off" spellcheck="false" title="Rename file" data-i18n-attr="title:file.rename"></h2></div>
+          <div class="panel-actions">
+            <button class="icon-button" id="undo-button" title="Undo (⌘ / Ctrl Z)" aria-label="Undo" disabled data-i18n-attr="title:undo.title;aria-label:undo.label"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+            <button class="icon-button" id="redo-button" title="Redo (⌘ / Ctrl Shift Z)" aria-label="Redo" disabled data-i18n-attr="title:redo.title;aria-label:redo.label"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+            <span class="action-divider" aria-hidden="true"></span>
+            <button class="button" id="add-button"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="rows.add">Add row</span></button>
+          </div>
+        </div>
+        <div class="drag-tip" id="drag-instructions"><svg aria-hidden="true"><use href="#i-grip"/></svg><span data-i18n-html="drag.tip"><strong>Drag to reorder.</strong> Drop onto a row to make it a parent.</span></div>
+        <div class="validation-bar" id="validation-bar" hidden><span id="validation-summary"></span><button id="review-errors" data-i18n="review.errors">Review</button></div>
+        <div class="column-head" aria-hidden="true"><span></span><span class="key-label" data-i18n="col.key">KEY</span><span data-i18n="col.type">TYPE</span><span data-i18n="col.value">VALUE</span><span></span></div>
+        <div class="rows-scroll" id="rows-scroll">
+          <div id="rows" role="list" aria-label="YAML rows" data-i18n-attr="aria-label:rows.listAria"></div>
+          <button class="add-root" id="add-root"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="rows.addRoot">Add a row</span></button>
+        </div>
+        <div class="editor-footer">
+          <span class="selection-caption" id="selection-caption" data-i18n="sel.caption">Select a row to organize it</span>
+          <div class="selection-tools" aria-label="Move selected row" data-i18n-attr="aria-label:menu.moveAria">
+            <button class="icon-button" data-move="up" aria-label="Move row up" title="Move row up" disabled data-i18n-attr="aria-label:mv.up;title:mv.up"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+            <button class="icon-button" data-move="down" aria-label="Move row down" title="Move row down" disabled data-i18n-attr="aria-label:mv.down;title:mv.down"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button class="icon-button" data-move="outdent" aria-label="Move row out one level" title="Move out one level" disabled data-i18n-attr="aria-label:mv.outdent;title:mv.outdent"><svg aria-hidden="true"><use href="#i-outdent"/></svg></button>
+            <button class="icon-button" data-move="indent" aria-label="Nest row under previous row" title="Nest under previous row" disabled data-i18n-attr="aria-label:mv.indent;title:mv.indent"><svg aria-hidden="true"><use href="#i-indent"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="preview-panel" aria-labelledby="preview-title">
+        <div class="panel-header">
+          <div class="panel-title"><svg aria-hidden="true"><use href="#i-code"/></svg><h2 id="preview-title" data-i18n="preview.title">YAML preview</h2><span class="live-pill" data-i18n="preview.live">Live</span></div>
+          <button class="button copy-button" id="copy-button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="preview.copy">Copy</span></button>
+        </div>
+        <div class="preview-tabbar">
+          <div class="preview-file"><svg aria-hidden="true"><use href="#i-file"/></svg><span id="preview-filename">config.yaml</span></div>
+          <label class="indent-control"><span class="sr-only" data-i18n="preview.indent">YAML indentation</span><select id="indent-select"><option value="2" data-i18n="indent.2">2 spaces</option><option value="4" data-i18n="indent.4">4 spaces</option></select></label>
+        </div>
+        <div class="code-scroll" id="code-scroll">
+          <pre class="yaml-code" id="yaml-code" tabindex="0" aria-label="YAML preview" data-i18n-attr="aria-label:code.aria"><code id="yaml-lines"></code></pre>
+        </div>
+        <div class="preview-footer">
+          <span class="yaml-status" id="yaml-status"><svg aria-hidden="true"><use href="#i-check"/></svg><span id="yaml-status-text" data-i18n="status.valid">Valid YAML</span></span>
+          <span id="file-stats">10 lines · UTF-8</span>
+        </div>
+      </section>
+    </div>
+    <div class="workspace-bottom">
+      <span class="save-state" id="save-state"><svg aria-hidden="true"><use href="#i-check"/></svg><span id="save-label" data-i18n="save.ready">Ready to make it yours</span></span>
+      <label class="root-control"><span data-i18n="root.label">Document root</span> <select id="root-select" aria-label="Document root type" data-i18n-attr="aria-label:root.aria"><option value="object" data-i18n="root.object">Object</option><option value="list" data-i18n="root.list">List</option></select></label>
+      <span class="bottom-shortcut"><kbd id="shortcut-modifier">⌘</kbd><kbd>Z</kbd> <span data-i18n="shortcut.text">to undo a little experiment</span></span>
+    </div>
+  </main>
+  <footer class="siteFoot">
+    <div class="footRow">
+      <div class="footIcons">
+        <button class="footIcon" id="footShare" type="button" data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+        <button class="footIcon" id="contactBtn" data-contact-open type="button" data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label="Contact" title="Contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+        <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="row-menu" id="row-menu" role="menu" aria-label="Row actions" data-i18n-attr="aria-label:rowmenu.aria" hidden></div>
+  <div class="drag-ghost" id="drag-ghost" hidden><strong></strong><span></span></div>
+  <div class="drop-indicator" id="drop-indicator" hidden></div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-header"><h2 id="help-title" data-i18n="help.title">Meet your next YAML file.</h2><button class="icon-button" data-close aria-label="Close guide" data-i18n-attr="aria-label:help.close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="guide-intro" data-i18n="help.intro">A few rows, a little nesting, and you’re there.</p>
+    <div class="guide-step"><span class="step-icon"><svg aria-hidden="true"><use href="#i-plus"/></svg></span><div><h3 data-i18n="help.s1h">Start with a key and a value</h3><p data-i18n="help.s1p">Add a row, name its key, and choose a type. Text stays text, even if it looks like a number. Objects group keys; lists hold items.</p></div></div>
+    <div class="guide-step"><span class="step-icon"><svg aria-hidden="true"><use href="#i-branch"/></svg></span><div><h3 data-i18n="help.s2h">Give it some structure</h3><p data-i18n="help.s2p">Drag the dotted handle between rows to reorder, or onto the middle of a row to nest. Children travel with their parent. An existing parent value is kept in a child named “value”.</p></div></div>
+    <div class="guide-step"><span class="step-icon"><svg aria-hidden="true"><use href="#i-download"/></svg></span><div><h3 data-i18n="help.s3h">Take your YAML with you</h3><p data-i18n="help.s3p">The preview updates as you type. Rename the file in the editor header, then copy or export. Your draft is saved in this browser when storage is available. No uploads or accounts.</p></div></div>
+    <div class="guide-keys">
+      <div class="guide-key"><span data-i18n="help.k1">Reorder a focused drag handle</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+      <div class="guide-key"><span data-i18n="help.k2">Nest / move out a focused handle</span><span><kbd>→</kbd> <kbd>←</kbd></span></div>
+      <div class="guide-key"><span data-i18n="help.k3">Undo / redo</span><span><kbd>⌘ / Ctrl</kbd> <kbd>⇧</kbd> <kbd>Z</kbd></span></div>
+      <div class="guide-key"><span data-i18n="help.k4">Cancel a drag</span><kbd>Esc</kbd></div>
+    </div>
+    <div class="dialog-actions"><button class="button primary" data-close data-i18n="help.cta">Let’s build</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <div class="dialog-header"><h2 id="confirm-title" data-i18n="confirm.title">Start a new file?</h2><button class="icon-button" data-close aria-label="Close" data-i18n-attr="aria-label:a11y.close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p id="confirm-description"></p>
+    <div class="dialog-actions"><button class="button" data-close autofocus data-i18n="btn.cancel">Cancel</button><button class="button primary" id="confirm-action" data-i18n="btn.continue">Continue</button></div>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <div class="dialog-header"><h2 id="copy-title" data-i18n="copy.title">Copy your YAML</h2><button class="icon-button" data-close aria-label="Close copy dialog" data-i18n-attr="aria-label:copy.close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p data-i18n="copy.body">Your browser couldn’t copy automatically. The YAML is selected below; press ⌘C or Ctrl+C to copy it.</p>
+    <textarea class="copy-area" id="copy-area" aria-label="YAML to copy" readonly spellcheck="false" data-i18n-attr="aria-label:copy.area"></textarea>
+    <div class="dialog-actions"><button class="button primary" data-close data-i18n="btn.done">Done</button></div>
+  </dialog>
+
+  <div class="toast" id="toast"><span id="toast-text"></span><button id="toast-undo" hidden data-i18n="toast.undo">Undo</button></div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p style="padding:24px" data-i18n="noscript.text">行エディターを使うにはJavaScriptを有効にしてください。すべての編集はブラウザ内で行われます。</p></noscript>
+
+  <div class="contactSheet" id="contactSheet" hidden>
+    <div class="contactBackdrop" data-close-contact></div>
+    <div class="contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+      <div class="contactHead">
+        <div class="contactTitleWrap">
+          <span class="contactBadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg></span>
+          <h2 id="contactTitle" data-i18n="contact.title">Contact</h2>
+        </div>
+        <button class="contactClose" type="button" data-close-contact aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <form id="contactForm" novalidate>
+        <label class="cField"><span data-i18n="contact.name">Name</span>
+          <input class="cInput" id="cfName" name="name" type="text" required maxlength="100" autocomplete="name">
+        </label>
+        <label class="cField"><span data-i18n="contact.email">Email</span>
+          <input class="cInput" id="cfEmail" name="email" type="email" required maxlength="200" autocomplete="email">
+        </label>
+        <label class="cField"><span data-i18n="contact.message">Message</span>
+          <textarea class="cInput" id="cfMessage" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+        </label>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="cSend" id="cfSend" type="submit"><span data-i18n="contact.send">Send</span></button>
+        <p class="cStatus" id="contactStatus" role="status" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    // Register the service worker so the page's assets are cached
+    // and the tool keeps working without an internet connection.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
