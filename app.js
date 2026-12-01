@@ -17,7 +17,17 @@ applyStaticI18n();
       // YAML Create app: a visual YAML editor. Rows form a tree of objects and
       // lists; every edit flows through mutate() → validate() →
       // generateYAML() so the preview, undo stack and saved draft stay in sync.
+      /**
+       * Query the first element matching a CSS selector.
+       * @param {string} selector - CSS selector
+       * @returns {Element|null} first match or null
+       */
       const $ = selector => document.querySelector(selector);
+      /**
+       * Query all elements matching a CSS selector.
+       * @param {string} selector - CSS selector
+       * @returns {Element[]} matching elements
+       */
       const $$ = selector => [...document.querySelectorAll(selector)];
       const STORAGE_KEY = 'yamlcreate';
       const MAX_ROWS = 1000;
@@ -27,13 +37,49 @@ applyStaticI18n();
       // Conservative number shape shared by validation and generation — matches
       // the YAML 1.2 core schema int/float subset so values round-trip as numbers.
       const numberPattern = /^[+-]?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+      /**
+       * Deep-clone a JSON-safe value (row nodes, draft state).
+       * @param {*} value - cloneable value
+       * @returns {*} deep copy
+       */
       const clone = value => JSON.parse(JSON.stringify(value));
+      /**
+       * HTML-escape a value for safe interpolation into markup.
+       * @param {*} value - value to escape
+       * @returns {string} escaped string
+       */
       const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      /**
+       * Inline SVG sprite reference for a named icon.
+       * @param {string} name - icon id suffix (e.g. 'plus')
+       * @returns {string} svg markup
+       */
       const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
       let sequence = 0;
+      /**
+       * Generate a unique row id (timestamp + counter).
+       * @returns {string} row id
+       */
       const makeId = () => `r${Date.now().toString(36)}${(++sequence).toString(36)}`;
+      /**
+       * Create a row node with a fresh id.
+       * @param {string} [key=''] - object key (ignored in lists)
+       * @param {string} [type='text'] - one of TYPES keys
+       * @param {string} [value=''] - scalar value
+       * @param {Array} [children=[]] - child rows for containers
+       * @returns {object} row node
+       */
       const makeRow = (key = '', type = 'text', value = '', children = []) => ({ id: makeId(), key, type, value, children, collapsed: false });
+      /**
+       * Whether a row is a container (object or list).
+       * @param {object} node - row node
+       * @returns {boolean}
+       */
       const isContainer = node => node.type === 'object' || node.type === 'list';
+      /**
+       * Build the starter example document shown on first run.
+       * @returns {object} valid persisted state
+       */
       const sample = () => ({
         version: 1, name: 'config.yaml', rootType: 'object', indent: 2,
         rows: [
@@ -54,12 +100,22 @@ applyStaticI18n();
       const dialogFocus = new WeakMap();
 
       // ---------- persistence ----------
-      // Verify a loaded draft: unique ids, sane depth and row counts — returns true if usable.
+      /**
+       * Verify a loaded draft: unique ids, sane depth and row counts.
+       * @param {*} candidate - parsed localStorage JSON
+       * @returns {boolean} true if usable as state
+       */
       function validState(candidate) {
         if (!candidate || candidate.version !== 1 || typeof candidate.name !== 'string' || candidate.name.length > 100 ||
           !['object', 'list'].includes(candidate.rootType) || ![2, 4].includes(candidate.indent) || !Array.isArray(candidate.rows)) return false;
         const ids = new Set();
         let count = 0;
+        /**
+         * Recursively check depth/row limits and node fields.
+         * @param {Array} nodes - sibling rows
+         * @param {number} depth - current nesting depth
+         * @returns {boolean}
+         */
         function visit(nodes, depth) {
           return depth <= MAX_DEPTH && nodes.every(node => {
             if (!node || ++count > MAX_ROWS || typeof node.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(node.id) ||
@@ -73,7 +129,10 @@ applyStaticI18n();
         return visit(candidate.rows, 0);
       }
 
-      // Show the persistent storage warning banner.
+      /**
+       * Show the persistent storage warning banner.
+       * @param {string} message - localized warning text
+       */
       function storageNotice(message) {
         $('#storage-notice').textContent = message;
         $('#storage-notice').hidden = false;
@@ -92,7 +151,11 @@ applyStaticI18n();
           ? t('err.draftUnreadable')
           : t('err.storage'));
       }
-      // Persist state to localStorage, refusing to overwrite drafts changed in other tabs.
+      /**
+       * Persist state to localStorage, refusing to overwrite drafts
+       * changed in other tabs (compare-and-set via lastStored).
+       * Side effects: writes localStorage, updates saved/dirty flags and the notice banner.
+       */
       function save() {
         dirty = true;
         saved = false;
@@ -114,13 +177,23 @@ applyStaticI18n();
         }
         updateSaved();
       }
-      // Refresh the save indicator for the current state.
+      /**
+       * Refresh the save indicator for the current state.
+       */
       function updateSaved() {
         $('#save-label').textContent = saved ? t('save.saved') : dirty || storageLocked ? t('save.tab') : t('save.example');
         $('#save-state').classList.toggle('unsaved', !saved && (dirty || storageLocked));
       }
 
-      // Flatten the tree into {node, parent, index, depth, siblings} entries for rendering and lookup.
+      /**
+       * Flatten the tree into {node, parent, index, depth, siblings} entries
+       * for rendering and lookup.
+       * @param {Array} [nodes=state.rows] - sibling rows to walk
+       * @param {object|null} [parent=null] - parent row node
+       * @param {number} [depth=0] - starting depth
+       * @param {Array} [result=[]] - accumulator
+       * @returns {Array} flattened entries in document order
+       */
       function allRows(nodes = state.rows, parent = null, depth = 0, result = []) {
         nodes.forEach((node, index) => {
           result.push({ node, parent, siblings: nodes, index, depth });
@@ -128,22 +201,53 @@ applyStaticI18n();
         });
         return result;
       }
-      // Look up a row's flattened info by id.
+      /**
+       * Look up a row's flattened info by id.
+       * @param {string} id - row id
+       * @returns {object|undefined} flattened entry
+       */
       function find(id) { return allRows().find(item => item.node.id === id); }
-      // Total rows in a subtree (the node plus all descendants).
+      /**
+       * Total rows in a subtree (the node plus all descendants).
+       * @param {object} node - row node
+       * @returns {number} row count
+       */
       function countRows(node) { return 1 + node.children.reduce((sum, child) => sum + countRows(child), 0); }
-      // Deepest nesting level inside a subtree.
+      /**
+       * Deepest nesting level inside a subtree.
+       * @param {object} node - row node
+       * @returns {number} extra levels below the node
+       */
       function subtreeDepth(node) { return node.children.length ? 1 + Math.max(...node.children.map(subtreeDepth)) : 0; }
-      // True when id is the node itself or one of its descendants.
+      /**
+       * True when id is the node itself or one of its descendants.
+       * @param {object} node - row node
+       * @param {string} id - candidate row id
+       * @returns {boolean}
+       */
       function contains(node, id) { return node.id === id || node.children.some(child => contains(child, id)); }
-      // The container kind (object or list) a row lives in.
+      /**
+       * The container kind (object or list) a row lives in.
+       * @param {object} info - flattened entry from allRows()
+       * @returns {string} 'object' | 'list'
+       */
       function parentType(info) { return info.parent ? info.parent.type : state.rootType; }
-      // Human-readable name for a row: its key, or "Item N" inside lists.
+      /**
+       * Human-readable name for a row: its key, or "Item N" inside lists.
+       * @param {object} node - row node
+       * @returns {string} display name
+       */
       function rowName(node) {
         const info = find(node.id);
         return info && parentType(info) === 'list' ? t('name.item', { n: info.index + 1 }) : node.key || t('name.untitled');
       }
-      // Suffix a duplicate object key until it is unique among its siblings.
+      /**
+       * Suffix a duplicate object key until it is unique among its siblings.
+       * @param {string} key - desired key
+       * @param {Array} siblings - sibling row nodes
+       * @param {string|null} [ignoreId=null] - row id excluded from the used set
+       * @returns {string} unique key
+       */
       function uniqueKey(key, siblings, ignoreId = null) {
         const base = key.trim() ? key : 'new_key';
         const used = new Set(siblings.filter(node => node.id !== ignoreId).map(node => node.key));
@@ -152,14 +256,28 @@ applyStaticI18n();
         while (used.has(`${base}_${suffix}`)) suffix++;
         return `${base}_${suffix}`;
       }
-      // Rename duplicate keys throughout a subtree after structural edits.
+      /**
+       * Rename duplicate keys throughout a subtree after structural edits.
+       * @param {Array} nodes - sibling rows to normalize
+       */
       function normalizeKeys(nodes) {
         const previous = [];
         nodes.forEach(node => { node.key = uniqueKey(node.key, previous); previous.push(node); });
       }
-      // Serialize state for change detection.
+      /**
+       * Serialize state for change detection.
+       * @returns {string} JSON snapshot
+       */
       function snapshot() { return JSON.stringify(state); }
-      // Apply a state change: record undo, re-render and restore focus.
+      /**
+       * Apply a state change: record undo, re-render and restore focus.
+       * @param {Function} action - mutates state in place
+       * @param {object} [opts]
+       * @param {string} [opts.group=''] - undo grouping key (typing bursts)
+       * @param {boolean} [opts.render=true] - false skips renderAll() (preview only)
+       * @param {object} [opts.focus=null] - {id, field} to refocus after render
+       * @returns {boolean} false when the action changed nothing
+       */
       function mutate(action, { group = '', render = true, focus = null } = {}) {
         const before = snapshot();
         action();
@@ -177,7 +295,10 @@ applyStaticI18n();
         if (focus) focusRow(focus.id, focus.field);
         return true;
       }
-      // Step through the undo/redo stacks.
+      /**
+       * Step through the undo/redo stacks.
+       * @param {'undo'|'redo'} direction - which stack to pop
+       */
       function history(direction) {
         closeMenu(false);
         cancelDrag();
@@ -195,7 +316,11 @@ applyStaticI18n();
       }
 
       // ---------- validation & YAML generation ----------
-      // Serialize a scalar as plain or quoted YAML text.
+      /**
+       * Serialize a scalar as plain or quoted YAML text.
+       * @param {string} text - raw value
+       * @returns {string} YAML scalar (plain or double-quoted)
+       */
       function quoteText(text) {
         // Conservative plain scalars keep YAML 1.1 and 1.2 readers from changing text types.
         if (/^[a-zA-Z_][a-zA-Z0-9_./ -]*$/.test(text) && text === text.trim() &&
@@ -203,10 +328,19 @@ applyStaticI18n();
         return JSON.stringify(text).replace(/[\u007f-\u009f\u2028\u2029\ufffe\uffff]/g,
           char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
       }
-      // Check every row — required keys, unique sibling keys, valid numbers. Returns Map(id → issues).
-      // Each issue is {msg, field} so inputs can be flagged without matching localized text.
+      /**
+       * Check every row — required keys, unique sibling keys, valid numbers.
+       * Returns Map(id → issues); each issue is {msg, field} so inputs can be
+       * flagged without matching localized text.
+       * @returns {Map<string, Array>} row id → issue list
+       */
       function validate() {
         const found = new Map();
+        /**
+         * Walk one level of siblings collecting validation issues.
+         * @param {Array} nodes - sibling rows
+         * @param {string} type - container kind they live in
+         */
         function visit(nodes, type) {
           const seen = new Map();
           nodes.forEach(node => {
@@ -229,13 +363,30 @@ applyStaticI18n();
         visit(state.rows, state.rootType);
         return found;
       }
-      // Build the YAML text plus per-line markup for the highlighted preview.
+      /**
+       * Build the YAML text plus per-line markup for the highlighted preview.
+       * @returns {{text: string, lines: Array}} raw YAML and per-line render data
+       */
       function generateYAML() {
         const lines = [];
+        /**
+         * Push one output line (raw + HTML-marked) tagged with its source row id.
+         * @param {number} indent - spaces of indentation
+         * @param {string} prefix - "key:" or "-"
+         * @param {string} value - serialized scalar
+         * @param {string} type - css class suffix for the value span
+         * @param {string|null} id - source row id
+         */
         function line(indent, prefix, value, type, id) {
           const text = ' '.repeat(indent);
           lines.push({ id, raw: text + prefix + value, markup: `${text}${prefix}<span class="yaml-${type}">${escape(value)}</span>` });
         }
+        /**
+         * Recursively emit YAML lines for a sibling list.
+         * @param {Array} nodes - sibling rows
+         * @param {string} kind - container kind (object|list)
+         * @param {number} depth - nesting depth
+         */
         function visit(nodes, kind, depth) {
           nodes.forEach(node => {
             const indent = depth * state.indent;
@@ -258,7 +409,10 @@ applyStaticI18n();
         else lines.push({ id: null, raw: state.rootType === 'object' ? '{}' : '[]', markup: `<span class="yaml-punctuation">${state.rootType === 'object' ? '{}' : '[]'}</span>` });
         return { text: lines.map(item => item.raw).join('\n') + '\n', lines };
       }
-      // Derive a safe .yaml filename from state.name.
+      /**
+       * Derive a safe .yaml filename from state.name.
+       * @returns {string} sanitized filename with .yaml/.yml extension
+       */
       function fileName() {
         const name = state.name.trim().replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, '-').replace(/[. ]+$/, '');
         const extension = name.match(/\.ya?ml$/i)?.[0] || '.yaml';
@@ -273,7 +427,14 @@ applyStaticI18n();
         return (base.replace(/[. ]+$/, '') || 'config') + extension;
       }
       // ---------- rendering ----------
-      // Render one tree row: key/value inputs, type picker, disclosure and actions.
+      /**
+       * Render one tree row: key/value inputs, type picker, disclosure and actions.
+       * @param {object} node - row node
+       * @param {number} index - position among siblings
+       * @param {string} kind - container kind the row lives in
+       * @param {number} depth - nesting depth
+       * @returns {string} row HTML
+       */
       function renderRow(node, index, kind, depth) {
         const container = isContainer(node);
         const visualDepth = Math.min(depth, 6);
@@ -307,9 +468,17 @@ applyStaticI18n();
           <div class="row-error" id="error-${node.id}" hidden></div>
         </div>`;
       }
-      // Render the whole row tree into #rows.
+      /**
+       * Render the whole row tree into #rows.
+       */
       function renderRows() {
         let html = '';
+        /**
+         * Append row HTML for siblings, recursing into expanded containers.
+         * @param {Array} nodes - sibling rows
+         * @param {string} kind - container kind
+         * @param {number} depth - nesting depth
+         */
         function visit(nodes, kind, depth) {
           nodes.forEach((node, index) => {
             html += renderRow(node, index, kind, depth);
@@ -326,7 +495,10 @@ applyStaticI18n();
           if (textarea) sizeTextarea(textarea);
         });
       }
-      // Re-render everything after structural changes: name, indent, root type, rows, output.
+      /**
+       * Re-render everything after structural changes: name, indent,
+       * root type, rows, output.
+       */
       function renderAll() {
         closeMenu(false);
         $('#filename').value = state.name;
@@ -337,7 +509,10 @@ applyStaticI18n();
         updateOutput();
         updateSaved();
       }
-      // Re-validate, regenerate the YAML preview, and sync stats, status and row errors.
+      /**
+       * Re-validate, regenerate the YAML preview, and sync stats,
+       * status and row errors.
+       */
       function updateOutput() {
         errors = validate();
         const entries = allRows();
@@ -384,12 +559,17 @@ applyStaticI18n();
         });
         updateSelection();
       }
-      // Auto-grow a value textarea up to a maximum height.
+      /**
+       * Auto-grow a value textarea up to a maximum height.
+       * @param {HTMLTextAreaElement} textarea - textarea to size
+       */
       function sizeTextarea(textarea) {
         textarea.style.height = 'auto';
         textarea.style.height = Math.min(120, Math.max(26, textarea.scrollHeight + 2)) + 'px';
       }
-      // Highlight the selected row/line and enable or disable the move buttons.
+      /**
+       * Highlight the selected row/line and enable or disable the move buttons.
+       */
       function updateSelection() {
         const info = selectedId && find(selectedId);
         $$('#rows .tree-row').forEach(element => element.classList.toggle('selected', element.dataset.id === selectedId));
@@ -400,13 +580,20 @@ applyStaticI18n();
             button.dataset.move === 'down' && info.index === info.siblings.length - 1 || button.dataset.move === 'outdent' && !info.parent;
         });
       }
-      // Set the selected row id and refresh the selection UI.
+      /**
+       * Set the selected row id and refresh the selection UI.
+       * @param {string|null} id - row id to select
+       */
       function select(id) {
         if (selectedId === id) return;
         selectedId = id;
         updateSelection();
       }
-      // Focus a field in a row and scroll it into view.
+      /**
+       * Focus a field in a row and scroll it into view.
+       * @param {string} id - row id
+       * @param {string} [field='key'] - data-field to focus (falls back to grab handle)
+       */
       function focusRow(id, field = 'key') {
         const element = $(`#rows [data-id="${id}"]`);
         if (!element) return;
@@ -415,12 +602,19 @@ applyStaticI18n();
         element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         select(id);
       }
-      // Remember which field has focus so it can be restored after a re-render.
+      /**
+       * Remember which field has focus so it can be restored after a re-render.
+       * @param {Element} [active=document.activeElement] - focused element
+       * @returns {object} {id, field} or {element} focus descriptor
+       */
       function captureFocus(active = document.activeElement) {
         const row = active?.closest('.tree-row');
         return row ? { id: row.dataset.id, field: active.dataset.field || 'grab' } : { element: active };
       }
-      // Return focus to the previously active field, falling back sensibly.
+      /**
+       * Return focus to the previously active field, falling back sensibly.
+       * @param {object} focus - descriptor from captureFocus()
+       */
       function restoreFocus(focus) {
         if (focus?.id && find(focus.id)) focusRow(focus.id, focus.field);
         else if (focus?.element?.isConnected) focus.element.focus({ preventScroll: true });
@@ -428,12 +622,19 @@ applyStaticI18n();
         else $('#add-button').focus({ preventScroll: true });
       }
       // ---------- feedback (announce & toast) ----------
-      // Update the screen-reader live region.
+      /**
+       * Update the screen-reader live region.
+       * @param {string} message - announcement text
+       */
       function announce(message) {
         $('#announcer').textContent = '';
         requestAnimationFrame(() => { $('#announcer').textContent = message; });
       }
-      // Show a transient toast, optionally with an Undo action.
+      /**
+       * Show a transient toast, optionally with an Undo action.
+       * @param {string} message - toast text
+       * @param {boolean} [undo=false] - show an Undo button (longer timeout)
+       */
       function toast(message, undo = false) {
         clearTimeout(toastTimer);
         $('#toast-text').textContent = message;
@@ -444,15 +645,29 @@ applyStaticI18n();
       }
 
       // ---------- row operations ----------
-      // Guard against exceeding MAX_ROWS; toasts and returns false when full.
+      /**
+       * Guard against exceeding MAX_ROWS; toasts and returns false when full.
+       * @param {number} [extra=1] - rows about to be added
+       * @returns {boolean} true when the addition fits
+       */
       function capacity(extra = 1) {
         if (allRows().length + extra <= MAX_ROWS) return true;
         toast(t('toast.maxRows', { max: MAX_ROWS }));
         return false;
       }
-      // Rows converted to containers may need one extra slot for their kept value.
+      /**
+       * Rows converted to containers may need one extra slot for their kept value.
+       * @param {object} node - row node
+       * @returns {number} 1 when a "value" child will be kept, else 0
+       */
       function extraForContainer(node) { return !isContainer(node) && (node.type !== 'text' || node.value !== '') ? 1 : 0; }
-      // Turn a scalar row into an object or list, preserving its value as a child when needed.
+      /**
+       * Turn a scalar row into an object or list, preserving its value as a
+       * child named "value" when it would otherwise be lost.
+       * @param {object} node - row node (mutated)
+       * @param {string} [type='object'] - target container type
+       * @returns {boolean} true when a child was added to preserve the value
+       */
       function ensureContainer(node, type = 'object') {
         if (isContainer(node)) return false;
         const kept = extraForContainer(node) > 0;
@@ -462,7 +677,11 @@ applyStaticI18n();
         node.collapsed = false;
         return kept;
       }
-      // Insert a new empty row at the root or inside a container.
+      /**
+       * Insert a new empty row at the root or inside a container.
+       * @param {string|null} [parentId=null] - container row id (null = root)
+       * @param {string|null} [afterId=null] - insert after this sibling id
+       */
       function addRow(parentId = null, afterId = null) {
         const parentInfo = parentId && find(parentId);
         if (parentInfo && parentInfo.depth >= MAX_DEPTH) return toast(t('toast.maxDepth', { n: MAX_DEPTH + 1 }));
@@ -480,11 +699,19 @@ applyStaticI18n();
         if (kept) toast(t('toast.parentKept'));
         else announce(t('announce.rowAdded'));
       }
-      // Convert a row to another type, restructuring children and value as needed.
+      /**
+       * Convert a row to another type, restructuring children and value as needed.
+       * @param {string} id - row id
+       * @param {string} type - target type (TYPES key)
+       */
       function changeType(id, type) {
         const info = find(id);
         if (!info || info.node.type === type) return;
         const node = info.node;
+        /**
+         * Perform the type change inside mutate(), after capacity checks.
+         * Re-renders and toasts when the change is refused or keeps a value.
+         */
         const apply = () => {
           if (['object', 'list'].includes(type) && !isContainer(node) && extraForContainer(node) &&
             (info.depth >= MAX_DEPTH || !capacity(1))) {
@@ -516,11 +743,18 @@ applyStaticI18n();
           ask(t('confirm.changeTypeTitle', { type: TYPES[type].toLowerCase() }), t('confirm.changeTypeDesc', { n: countRows(node) - 1, name: rowName(node) }), t('btn.changeType'), apply, selectElement);
         } else apply();
       }
-      // Deep-copy a row with fresh ids next to itself.
+      /**
+       * Deep-copy a row with fresh ids next to itself.
+       * @param {string} id - row id to duplicate
+       */
       function duplicateRow(id) {
         const info = find(id);
         if (!info || !capacity(countRows(info.node))) return;
         const duplicated = clone(info.node);
+        /**
+         * Assign fresh ids throughout a copied subtree.
+         * @param {object} node - copied row node (mutated)
+         */
         function refreshIds(node) { node.id = makeId(); node.children.forEach(refreshIds); }
         refreshIds(duplicated);
         mutate(() => {
@@ -530,7 +764,10 @@ applyStaticI18n();
         }, { focus: { id: duplicated.id } });
         toast(t('toast.duplicated'), true);
       }
-      // Remove a row and its whole subtree.
+      /**
+       * Remove a row and its whole subtree.
+       * @param {string} id - row id
+       */
       function deleteRow(id) {
         const info = find(id);
         if (!info) return;
@@ -542,8 +779,15 @@ applyStaticI18n();
         toast(count > 1 ? t(count === 2 ? 'toast.removedKidsOne' : 'toast.removedKidsMany', { name, n: count - 1 }) : t('toast.removed', { name }), true);
       }
 
-      // Check whether row id can be dropped on target in the given zone:
-      // 'inside' nests under target, 'before'/'after' are siblings, 'root-end' appends at top level.
+      /**
+       * Check whether row id can be dropped on target in the given zone:
+       * 'inside' nests under target, 'before'/'after' are siblings,
+       * 'root-end' appends at top level.
+       * @param {string} id - dragged row id
+       * @param {string|null} targetId - drop target row id (null for root-end)
+       * @param {string} zone - drop zone
+       * @returns {boolean}
+       */
       function canMove(id, targetId, zone) {
         const source = find(id);
         if (!source) return false;
@@ -554,7 +798,13 @@ applyStaticI18n();
         if (newDepth + subtreeDepth(source.node) > MAX_DEPTH) return false;
         return zone !== 'inside' || allRows().length + extraForContainer(target.node) <= MAX_ROWS;
       }
-      // Move a row to a new parent or position (before, after or inside).
+      /**
+       * Move a row to a new parent or position (before, after or inside).
+       * @param {string} id - row id to move
+       * @param {string|null} targetId - target row id (null for root-end)
+       * @param {string} zone - drop zone from canMove()
+       * @returns {boolean} false when the move was rejected
+       */
       function moveRow(id, targetId, zone) {
         if (!canMove(id, targetId, zone)) return false;
         const source = find(id);
@@ -589,7 +839,11 @@ applyStaticI18n();
         }
         return changed;
       }
-      // Move the selected row up, down, indent or outdent via the toolbar.
+      /**
+       * Move the selected row up, down, indent or outdent via the toolbar.
+       * @param {string} direction - 'up' | 'down' | 'indent' | 'outdent'
+       * @param {string} [id=selectedId] - row id to move
+       */
       function moveSelected(direction, id = selectedId) {
         const info = id && find(id);
         if (!info) return;
@@ -600,7 +854,11 @@ applyStaticI18n();
         } else if (direction === 'outdent' && info.parent) moveRow(id, info.parent.id, 'after');
       }
 
-      // Open the per-row actions menu.
+      /**
+       * Open the per-row actions menu.
+       * @param {string} id - row id
+       * @param {Element} trigger - button that opened the menu
+       */
       function openMenu(id, trigger) {
         closeMenu(false);
         const info = find(id);
@@ -609,6 +867,15 @@ applyStaticI18n();
         menuTrigger = trigger;
         select(id);
         trigger.setAttribute('aria-expanded', 'true');
+        /**
+         * Build one menu item button.
+         * @param {string} action - menu action id
+         * @param {string} label - item label
+         * @param {string} glyph - icon name
+         * @param {boolean} [disabled=false]
+         * @param {boolean} [danger=false] - style as destructive
+         * @returns {string} button HTML
+         */
         const item = (action, label, glyph, disabled = false, danger = false) =>
           `<button role="menuitem" data-menu-action="${action}"${disabled ? ' disabled' : ''}${danger ? ' class="danger"' : ''}>${icon(glyph)}${label}</button>`;
         $('#row-menu').innerHTML =
@@ -629,7 +896,10 @@ applyStaticI18n();
         menu.style.top = Math.max(10, Math.min(innerHeight - menu.offsetHeight - 10, rect.bottom + 5)) + 'px';
         menu.querySelector('button:not(:disabled)').focus();
       }
-      // Close the row actions menu.
+      /**
+       * Close the row actions menu.
+       * @param {boolean} [restore=true] - return focus to the trigger
+       */
       function closeMenu(restore = true) {
         if (!menuId) return;
         $('#row-menu').hidden = true;
@@ -639,12 +909,23 @@ applyStaticI18n();
         menuTrigger = null;
       }
       // ---------- dialogs ----------
-      // Open a <dialog> and remember focus for restore.
+      /**
+       * Open a <dialog> and remember focus for restore.
+       * @param {HTMLDialogElement} dialog - dialog element
+       * @param {Element} [opener=document.activeElement] - element to restore focus to
+       */
       function showDialog(dialog, opener = document.activeElement) {
         dialogFocus.set(dialog, captureFocus(opener));
         dialog.showModal();
       }
-      // Show a confirmation dialog that runs the callback only when confirmed.
+      /**
+       * Show a confirmation dialog that runs the callback only when confirmed.
+       * @param {string} title - dialog title
+       * @param {string} description - dialog body
+       * @param {string} label - confirm button label
+       * @param {Function} callback - runs on confirm
+       * @param {Element} [opener=document.activeElement] - focus restore target
+       */
       function ask(title, description, label, callback, opener = document.activeElement) {
         $('#confirm-title').textContent = title;
         $('#confirm-description').textContent = description;
@@ -652,7 +933,9 @@ applyStaticI18n();
         confirmCallback = callback;
         showDialog($('#confirm-dialog'), opener);
       }
-      // Reset to a fresh sample document after confirmation.
+      /**
+       * Reset to a fresh sample document after confirmation.
+       */
       function newFile() {
         ask(t('confirm.newTitle'), t('confirm.newDesc'), t('btn.newFile'), () => {
           mutate(() => { state = { version: 1, name: 'untitled.yaml', rootType: 'object', indent: 2, rows: [] }; selectedId = null; });
@@ -660,7 +943,10 @@ applyStaticI18n();
           toast(t('toast.newFile'), true);
         }, $('#new-button'));
       }
-      // Copy the generated YAML to the clipboard.
+      /**
+       * Copy the generated YAML to the clipboard.
+       * Falls back to a manual-copy dialog when the Clipboard API is unavailable.
+       */
       async function copyYAML() {
         if (errors.size) return reviewErrors();
         const text = yaml;
@@ -675,7 +961,10 @@ applyStaticI18n();
           $('#copy-area').select();
         }
       }
-      // Trigger a .yaml file download.
+      /**
+       * Trigger a .yaml file download.
+       * Side effect: creates and revokes an object URL; toasts on success.
+       */
       function exportYAML() {
         if (errors.size) return reviewErrors();
         const url = URL.createObjectURL(new Blob([yaml], { type: 'application/yaml;charset=utf-8' }));
@@ -688,7 +977,9 @@ applyStaticI18n();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
         toast(t('toast.exported', { name: fileName() }));
       }
-      // Expand ancestors, re-render and focus the first invalid row.
+      /**
+       * Expand ancestors, re-render and focus the first invalid row.
+       */
       function reviewErrors() {
         const id = errors.keys().next().value;
         const info = find(id);
@@ -702,13 +993,17 @@ applyStaticI18n();
       }
 
       // Dragging is a preview until release. Pointer cancel, Escape and outside drops never mutate the tree.
-      // Clear all drag-over highlight styles and the drop indicator.
+      /**
+       * Clear all drag-over highlight styles and the drop indicator.
+       */
       function clearDrop() {
         $$('.drop-inside').forEach(element => element.classList.remove('drop-inside'));
         $('#drop-indicator').hidden = true;
         $('#add-root').classList.remove('drop-root');
       }
-      // Position the drag ghost and highlight the row/zone currently under the pointer.
+      /**
+       * Position the drag ghost and highlight the row/zone currently under the pointer.
+       */
       function updateDragTarget() {
         if (!drag?.active) return;
         clearDrop();
@@ -757,7 +1052,10 @@ applyStaticI18n();
           ghost.querySelector('span').textContent = t('drag.toRoot');
         }
       }
-      // Animation-frame hook that keeps the drag ghost glued to the pointer.
+      /**
+       * Animation-frame hook that keeps the drag ghost glued to the pointer.
+       * Also auto-scrolls the rows panel near its edges.
+       */
       function dragTick(time) {
         if (!drag?.active) return;
         const dt = Math.min(32, time - (drag.time || time));
@@ -774,7 +1072,11 @@ applyStaticI18n();
         updateDragTarget();
         dragFrame = requestAnimationFrame(dragTick);
       }
-      // Start a drag session from a row's grab handle.
+      /**
+       * Start a drag session from a row's grab handle.
+       * @param {PointerEvent} event - pointerdown event
+       * @param {Element} handle - .grab element
+       */
       function beginDrag(event, handle) {
         if (event.button !== 0 || drag) return;
         closeMenu(false);
@@ -785,7 +1087,10 @@ applyStaticI18n();
         handle.setPointerCapture(event.pointerId);
         event.preventDefault();
       }
-      // Track pointer position during a drag and update the drop target.
+      /**
+       * Track pointer position during a drag and update the drop target.
+       * Begins the drag once the pointer moves past a 5px threshold.
+       */
       function pointerMove(event) {
         if (!drag || event.pointerId !== drag.pointerId) return;
         drag.x = event.clientX; drag.y = event.clientY;
@@ -802,7 +1107,9 @@ applyStaticI18n();
         }
         if (drag.active) { event.preventDefault(); updateDragTarget(); }
       }
-      // Abort a drag without mutating the tree.
+      /**
+       * Abort a drag without mutating the tree.
+       */
       function cancelDrag() {
         if (!drag) return;
         const previous = drag;
@@ -814,7 +1121,10 @@ applyStaticI18n();
         clearDrop();
         $('#drag-ghost').hidden = true;
       }
-      // Finish a drag: commit the move if a valid target was hovered.
+      /**
+       * Finish a drag: commit the move if a valid target was hovered.
+       * @param {PointerEvent} event - pointerup event
+       */
       function pointerUp(event) {
         if (!drag || event.pointerId !== drag.pointerId) return;
         if (drag.active) { drag.x = event.clientX; drag.y = event.clientY; updateDragTarget(); }
@@ -1013,6 +1323,9 @@ applyStaticI18n();
         const langFull = langBtn.querySelector('.lang-full');
         const langCode = langBtn.querySelector('.lang-code');
         const curFile = location.pathname.split('/').pop() || 'index.html';
+        /**
+         * Mark the current page's language item and sync the button label.
+         */
         const markLang = () => {
           langItems.forEach(li => {
             const on = li.dataset.value === curFile;
@@ -1020,6 +1333,9 @@ applyStaticI18n();
             if (on) { langFull.textContent = li.dataset.full; langCode.textContent = li.dataset.code; }
           });
         };
+        /**
+         * Close the language menu and reset the button state.
+         */
         const closeLang = () => { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); };
         markLang();
         langBtn.addEventListener('click', e => {
@@ -1057,6 +1373,9 @@ applyStaticI18n();
       const contactStatus = document.getElementById('contactStatus');
       const cfSend = document.getElementById('cfSend');
 
+      /**
+       * Hide the contact sheet.
+       */
       function closeContact(){ if (contactSheet) contactSheet.hidden = true; }
       contactBtns.forEach(btn => btn.addEventListener('click', () => {
         if (!contactSheet) return;
@@ -1071,6 +1390,11 @@ applyStaticI18n();
       if (contactForm) contactForm.addEventListener('submit', async ev => {
         ev.preventDefault();
         if (cfSend.disabled) return;
+        /**
+         * Show a success/error status line in the contact sheet.
+         * @param {string} msg - status text
+         * @param {boolean} ok - success styling
+         */
         const status = (msg, ok) => {
           contactStatus.hidden = false;
           contactStatus.textContent = msg;
