@@ -2,14 +2,14 @@
  * Service worker — YAML Create PWA
  * Cache-first for allow-listed CDN assets, network-first for same-origin
  * files (cache used as the offline fallback).
- * Cache name: yaml-create-v1. CDN hosts allowed: fonts.googleapis.com,
+ * Cache name: yaml-create-v2. CDN hosts allowed: fonts.googleapis.com,
  * fonts.gstatic.com (app itself has no external dependencies).
  */
 // Service worker for YAML Create.
 // Goal: after the first online visit, the page and any CDN assets needed to
 // run the tool are in the Cache API, so it keeps working offline.
 
-const CACHE = 'yaml-create-v1';
+const CACHE = 'yaml-create-v2';
 
 // Origins we treat as immutable CDN assets (versioned URLs, safe to cache
 // aggressively). Covers Google Fonts — kept for parity with the other apps;
